@@ -112,23 +112,6 @@ export const useResetPassword = () => {
   });
 };
 
-export const useGoogleLogin = () => {
-  const queryClient = useQueryClient();
-  
-  return useMutation({
-    mutationFn: (tokenId: string) => apiService.loginWithGoogle(tokenId),
-    onSuccess: (data: AuthResponse) => {
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.data.user));
-      queryClient.setQueryData(QUERY_KEYS.user, data.data.user);
-      toast.success('Welcome back!');
-    },
-    onError: (error) => {
-      toast.error(getErrorMessage(error));
-    },
-  });
-};
-
 // User Hooks
 export const useCurrentUser = () => {
   return useQuery({

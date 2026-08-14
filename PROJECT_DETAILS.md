@@ -43,7 +43,6 @@
 - **State & Data**: `contexts/AuthContext.tsx` handles token persistence and user session; `hooks/useApi.ts` centralizes Axios with interceptors; `@tanstack/react-query` caches server data per endpoint.
 - **UI System**: `components/ui/` provides Button, Card, Input, Modal, Select, Spinner; `components/layout/` organizes Sidebar/Header/Layout shell with responsive Tailwind styling.
 - **UX Enhancements**: React Hook Form + Yup validation, react-hot-toast notifications, date pickers, drag-and-drop receipt uploads, framer-motion transitions.
-- **Google OAuth**: `GOOGLE_OAUTH_SETUP.md` plus `hooks/useGoogleAuth.ts` describe optional Google login integration.
 
 ## 7. Data Flow & Integrations
 - Authenticated client requests include JWT → backend validates via `middleware/auth.js` → controller executes business logic → Mongoose persists data → responses cached via React Query.
@@ -92,5 +91,5 @@
 ## 13. Reference Docs
 - `README.md`: high-level overview, quickstart, API cheatsheet.
 - `IMPLEMENTATION_SUMMARY.md`: session-by-session backend progress report.
-- `CREDENTIALS_DOCUMENTATION.md`: OAuth, SMTP, Stripe, Cloudinary, and AI provider setup.
-- `GOOGLE_OAUTH_SETUP.md` & `PROJECT_STATUS.md` (client) for OAuth and UI roadmap.
+- `CREDENTIALS_DOCUMENTATION.md`: SMTP, Stripe, Cloudinary, and AI provider setup.
+- `PROJECT_STATUS.md` (client) for UI roadmap.

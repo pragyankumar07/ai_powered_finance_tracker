@@ -1,19 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useLogin, useGoogleLogin } from '../../hooks/useApi';
+import { useLogin } from '../../hooks/useApi';
 import { useAuth } from '../../contexts/AuthContext';
 import { isValidEmail } from '../../utils';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Card from '../../components/ui/Card';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
-
-// Google Identity Services types
-declare global {
-  interface Window {
-    google?: any;
-  }
-}
 
 const Login: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -26,66 +19,6 @@ const Login: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const loginMutation = useLogin();
-  const googleLoginMutation = useGoogleLogin();
-
-  // Initialize Google Sign-In
-  useEffect(() => {
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.defer = true;
-    document.body.appendChild(script);
-
-    script.onload = () => {
-      if (window.google) {
-        window.google.accounts.id.initialize({
-          client_id: process.env.REACT_APP_GOOGLE_CLIENT_ID || 'YOUR_GOOGLE_CLIENT_ID', // Replace with your Google OAuth client ID
-          callback: handleGoogleCredentialResponse,
-          auto_select: false,
-          cancel_on_tap_outside: true,
-        });
-        
-        // Render the sign-in button
-        const googleButton = document.getElementById('googleSignInDiv');
-        if (googleButton) {
-          window.google.accounts.id.renderButton(
-            googleButton,
-            { 
-              theme: 'outline', 
-              size: 'large',
-              width: '100%',
-              text: 'signin_with',
-              shape: 'rectangular'
-            }
-          );
-        }
-      }
-    };
-
-    return () => {
-      const existingScript = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
-      if (existingScript) {
-        document.body.removeChild(existingScript);
-      }
-    };
-  }, []);
-
-  const handleGoogleCredentialResponse = async (response: any) => {
-    try {
-      const tokenId = response.credential;
-      console.log('Google tokenId received:', tokenId);
-      
-      // Use the Google login mutation to authenticate with backend
-      const authResponse = await googleLoginMutation.mutateAsync(tokenId);
-      
-      // Login user with the response from backend
-      login(authResponse.token, authResponse.data.user);
-      navigate('/dashboard');
-    } catch (error) {
-      console.error('Google login error:', error);
-      setErrors({ general: 'Google sign-in failed. Please try again.' });
-    }
-  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -156,7 +89,7 @@ const Login: React.FC = () => {
           Welcome back
         </h2>
         <p className="mt-2 text-center text-sm text-gray-600">
-          Sign in to your account or continue with Google
+          Sign in to your account
         </p>
       </div>
 
@@ -167,21 +100,6 @@ const Login: React.FC = () => {
               {errors.general}
             </div>
           )}
-          
-          {/* Google Sign-In Button */}
-          <div className="mb-6">
-            <div id="googleSignInDiv" className="flex justify-center"></div>
-          </div>
-          
-          {/* Divider */}
-          <div className="relative mb-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-300" />
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">Or continue with email</span>
-            </div>
-          </div>
           
           <form className="space-y-6" onSubmit={handleSubmit}>
             <Input

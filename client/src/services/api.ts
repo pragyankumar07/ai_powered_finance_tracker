@@ -175,11 +175,6 @@ class ApiService {
     return response.data;
   }
 
-  async loginWithGoogle(tokenId: string): Promise<AuthResponse> {
-    const response = await this.api.post('/auth/google', { tokenId });
-    return response.data;
-  }
-
   // Transaction APIs
   async getTransactions(params: {
     page?: number;

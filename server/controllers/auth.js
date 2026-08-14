@@ -1,12 +1,8 @@
 const crypto = require('crypto');
-const { OAuth2Client } = require('google-auth-library');
 const asyncHandler = require('../utils/asyncHandler');
 const ErrorResponse = require('../utils/errorResponse');
 const User = require('../models/User');
 const sendEmail = require('../utils/sendEmail');
-
-// Initialize Google OAuth client
-const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 // @desc    Register user
 // @route   POST /api/auth/register
@@ -144,72 +140,7 @@ exports.login = asyncHandler(async (req, res, next) => {
   sendTokenResponse(user, 200, res);
 });
 
-// @desc    Login user with Google
-// @route   POST /api/auth/google
-// @access  Public
-exports.googleLogin = asyncHandler(async (req, res, next) => {
-  const { tokenId } = req.body;
 
-  if (!tokenId) {
-    return next(new ErrorResponse('Google token is required', 400));
-  }
-
-  try {
-    // Verify the Google token
-    const ticket = await client.verifyIdToken({
-      idToken: tokenId,
-      audience: process.env.GOOGLE_CLIENT_ID,
-    });
-
-    const payload = ticket.getPayload();
-    const { sub: googleId, email, given_name: firstName, family_name: lastName, picture } = payload;
-
-    if (!email) {
-      return next(new ErrorResponse('Unable to get email from Google account', 400));
-    }
-
-    // Check if user already exists
-    let user = await User.findOne({ 
-      $or: [
-        { email: email.toLowerCase() },
-        { 'googleAuth.googleId': googleId }
-      ]
-    });
-
-    if (user) {
-      // User exists, update Google auth info if needed
-      if (!user.googleAuth || !user.googleAuth.googleId) {
-        user.googleAuth = {
-          googleId,
-          picture
-        };
-        user.isEmailVerified = true; // Google emails are pre-verified
-        await user.save();
-      }
-    } else {
-      // Create new user
-      user = await User.create({
-        firstName: firstName || 'User',
-        lastName: lastName || '',
-        email: email.toLowerCase(),
-        googleAuth: {
-          googleId,
-          picture
-        },
-        isEmailVerified: true, // Google emails are pre-verified
-        password: crypto.randomBytes(32).toString('hex') // Generate random password
-      });
-    }
-
-    // Update last login
-    await user.updateLastLogin();
-
-    sendTokenResponse(user, 200, res);
-  } catch (error) {
-    console.error('Google OAuth error:', error);
-    return next(new ErrorResponse('Invalid Google token', 401));
-  }
-});
 
 // @desc    Log user out / clear cookie
 // @route   GET /api/auth/logout

@@ -110,13 +110,6 @@ const UserSchema = new mongoose.Schema({
       }
     }
   },
-  googleAuth: {
-    googleId: {
-      type: String,
-      sparse: true // Allow multiple null values but unique non-null values
-    },
-    picture: String
-  },
   isEmailVerified: {
     type: Boolean,
     default: false
@@ -258,7 +251,6 @@ UserSchema.methods.updateLastLogin = function () {
 
 // Indexing for better performance
 UserSchema.index({ email: 1 });
-UserSchema.index({ 'googleAuth.googleId': 1 }, { sparse: true });
 UserSchema.index({ 'subscription.stripeCustomerId': 1 });
 UserSchema.index({ createdAt: -1 });
 

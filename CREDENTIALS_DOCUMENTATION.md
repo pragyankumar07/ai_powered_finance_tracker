@@ -96,38 +96,6 @@ MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/finance-tracker?
 
 **Model Used:** `gpt-3.5-turbo` (see `server/server/services/openaiService.js:80, 178, 274`)
 
----
-
-## 🔐 Google OAuth Configuration
-
-**Service:** Google Identity Services for authentication  
-**Documentation:** https://developers.google.com/identity
-
-### Backend Configuration
-
-| Variable | Description | Required | Location |
-|----------|-------------|----------|----------|
-| `GOOGLE_CLIENT_ID` | Google OAuth 2.0 Client ID | **Yes** | `server/controllers/auth.js:9, 161` |
-
-### Frontend Configuration
-
-| Variable | Description | Required | Location |
-|----------|-------------|----------|----------|
-| `REACT_APP_GOOGLE_CLIENT_ID` | Google OAuth 2.0 Client ID (same as backend) | **Yes** | `client/src/hooks/useGoogleAuth.ts:92` |
-
-**Setup Instructions:**
-1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a new project or select existing
-3. Enable **Google+ API** (or Google Identity API)
-4. Go to **Credentials** → Create **OAuth 2.0 Client ID**
-5. Application type: **Web application**
-6. Authorized JavaScript origins: `http://localhost:3000`
-7. Authorized redirect URIs: `http://localhost:3000`
-8. Copy the Client ID and add to both:
-   - `server/.env` as `GOOGLE_CLIENT_ID`
-   - `client/.env` as `REACT_APP_GOOGLE_CLIENT_ID`
-
-**Detailed Setup Guide:** See `client/GOOGLE_OAUTH_SETUP.md`
 
 ---
 
@@ -197,7 +165,6 @@ FROM_NAME=Finance Tracker
 | Variable | Description | Required | Default | Location |
 |----------|-------------|----------|---------|----------|
 | `REACT_APP_API_URL` | Backend API base URL | No | `http://localhost:5000/api` | `client/src/services/api.ts:86` |
-| `REACT_APP_GOOGLE_CLIENT_ID` | Google OAuth Client ID | **Yes** | None | `client/src/hooks/useGoogleAuth.ts:92` |
 
 ---
 
@@ -230,9 +197,6 @@ CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 # OpenAI
 OPENAI_API_KEY=sk-your_openai_api_key_here
 
-# Google OAuth
-GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
-
 # Email Service (SMTP)
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
@@ -251,9 +215,6 @@ STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
 ```env
 # API Configuration
 REACT_APP_API_URL=http://localhost:5000/api
-
-# Google OAuth
-REACT_APP_GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
 
 # Stripe (Optional - for future subscription features)
 REACT_APP_STRIPE_PUBLISHABLE_KEY=pk_test_your_stripe_publishable_key
@@ -290,7 +251,6 @@ REACT_APP_STRIPE_PUBLISHABLE_KEY=pk_test_your_stripe_publishable_key
 - [ ] Set up MongoDB database
 - [ ] Get Cloudinary credentials
 - [ ] Get OpenAI API key
-- [ ] Set up Google OAuth (if using Google Sign-In)
 - [ ] Configure SMTP email service
 - [ ] Set JWT_SECRET (generate strong secret)
 - [ ] Test all credentials
@@ -299,7 +259,6 @@ REACT_APP_STRIPE_PUBLISHABLE_KEY=pk_test_your_stripe_publishable_key
 
 ## 📚 Additional Resources
 
-- **Google OAuth Setup Guide:** `client/GOOGLE_OAUTH_SETUP.md`
 - **Project Status:** `client/PROJECT_STATUS.md`
 - **Implementation Summary:** `IMPLEMENTATION_SUMMARY.md`
 
@@ -319,12 +278,7 @@ REACT_APP_STRIPE_PUBLISHABLE_KEY=pk_test_your_stripe_publishable_key
    - Verify key is valid and has credits
    - See `server/server/services/openaiService.js:43-44, 145-146, 234-235`
 
-3. **"Invalid Google token"**
-   - Verify `GOOGLE_CLIENT_ID` matches in both frontend and backend
-   - Check Google Cloud Console configuration
-   - Ensure authorized origins include your domain
-
-4. **"Email could not be sent"**
+3. **"Email could not be sent"**
    - Verify SMTP credentials
    - Check firewall/network restrictions
    - For Gmail: Use App Password, not regular password
